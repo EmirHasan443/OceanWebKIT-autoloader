@@ -146,10 +146,23 @@ Versioning: `WKAL_VERSION` in `include/wkali.h` is the base version;
 `assets/param.json` (app title `ElNino eymenhuda's Fork v<version>`). Bump
 `WKAL_VERSION` when changing the cached frontend so WebKit AppCache refreshes.
 
-## CI
+## CI and release
 
-`.github/workflows/build.yml` runs on pushes to `main` and manual dispatch.
-It checks out submodules, runs the tests, builds the SDK Docker image, runs
-`make clean all` with `BUILD_TYPE=stable`, uploads `installer.elf` as an
-artifact, and publishes `eymenhuda-elninoautoloader.elf` to the
-`elnino-v<version>` release when that release does not exist yet.
+`.github/workflows/build.yml` runs on pushes to `main`, pull requests and manual
+dispatch:
+
+1. checks out submodules recursively;
+2. reads `WKAL_VERSION` from `include/wkali.h` and computes the
+   `elnino-v<version>` tag;
+3. runs `make test`;
+4. builds `Dockerfile.sdk` with Docker Buildx and GitHub Actions layer cache;
+5. runs `make clean all` with `BUILD_TYPE=stable` inside the SDK image;
+6. uploads `installer.elf` as the `eymenhuda-elninoautoloader` artifact;
+7. on `main` (push or manual dispatch only), if `elnino-v<version>` does not
+   exist yet, copies the ELF to `eymenhuda-elninoautoloader.elf` and creates
+   the release with `tools/release_notes.py`, which extracts the matching
+   `## [v<version>]` section from `CHANGELOG.md`.
+
+Pull requests and pushes that keep the same `WKAL_VERSION` never create or
+overwrite a release. The legacy upstream host/pre-release workflows, PC setup
+host build and Wobkot download scripts have been removed from this fork.

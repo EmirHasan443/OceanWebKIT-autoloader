@@ -102,13 +102,16 @@ assets/                     param.json.template, committed icon0.png / icon.ico 
 
 ## Build and tests
 
-No local Docker is required. Every push to `main` triggers **GitHub Actions - Build ElNino Autoloader**, which:
+No local Docker is required. Every push to `main`, pull request and manual dispatch runs **GitHub Actions - Build ElNino Autoloader**, which:
 
 1. checks out the repository with submodules (`third_party/ps5-webkit-remote-loader` supplies the shared installer helpers and SDK Dockerfile),
-2. runs the local test suites,
-3. builds the SDK Docker image and runs `make clean all` (`BUILD_TYPE=stable`),
-4. uploads `installer.elf` as a build artifact,
-5. copies it to `eymenhuda-elninoautoloader.elf` and publishes it to the matching `elnino-v<version>` release.
+2. reads the version from `WKAL_VERSION` in `include/wkali.h` (`elnino-v<version>` tag),
+3. runs the local test suites (`make test`, Python 3 + Node.js),
+4. builds the SDK Docker image (with GitHub Actions layer cache) and runs `make clean all` (`BUILD_TYPE=stable`),
+5. uploads `installer.elf` as a build artifact,
+6. on `main`, if the `elnino-v<version>` release does not exist yet, publishes `eymenhuda-elninoautoloader.elf` to it with release notes taken from the matching `CHANGELOG.md` section.
+
+Pull requests never publish a release. To publish a new version, bump `WKAL_VERSION`, add a matching `## [v<version>]` section to `CHANGELOG.md` and push to `main`; pushes that do not change the version leave the existing release untouched.
 
 The build can also be started manually from the Actions tab (`workflow_dispatch`).
 

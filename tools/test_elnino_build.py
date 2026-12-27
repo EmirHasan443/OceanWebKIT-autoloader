@@ -140,6 +140,7 @@ def check_embedded_payload():
     with tempfile.TemporaryDirectory() as temporary:
         os.makedirs(os.path.join(temporary, "tools"))
         os.makedirs(os.path.join(temporary, "payloads"))
+        os.makedirs(os.path.join(temporary, "include"))
         shutil.copy(os.path.join(ROOT, "tools", "gen_embedded_autoload.py"),
                     os.path.join(temporary, "tools"))
         payload = os.path.join(ROOT, "payloads", "autoload.elf")
@@ -182,11 +183,30 @@ def check_embedded_payload():
             require(packed == original, "stored embedded payload does not match the original ELF")
 
 
+def check_release_notes():
+    wkali = read("include/wkali.h")
+    match = re.search(r'#define\s+WKAL_VERSION\s+"([^"]+)"', wkali)
+    require(match is not None, "include/wkali.h does not define WKAL_VERSION")
+    version = match.group(1)
+    script = os.path.join(ROOT, "tools", "release_notes.py")
+    result = subprocess.run([sys.executable, script, version],
+                            cwd=ROOT, capture_output=True, text=True)
+    require(result.returncode == 0,
+            "release_notes.py failed for WKAL_VERSION %s: %s" % (version, result.stderr.strip()))
+    notes = result.stdout.strip()
+    require(len(notes) > 20, "release notes for %s are unexpectedly short" % version)
+    require(not notes.startswith("## ["), "release_notes.py must strip the section heading")
+    missing = subprocess.run([sys.executable, script, "0.0.0-does-not-exist"],
+                             cwd=ROOT, capture_output=True, text=True)
+    require(missing.returncode != 0, "release_notes.py must fail for a missing version")
+
+
 def main():
     check_supported_list()
     check_page_staging()
     check_embedded_payload()
-    print("ElNino build checks passed: page staging, firmware data, handoff and embedded payload.")
+    check_release_notes()
+    print("ElNino build checks passed: page staging, firmware data, handoff, embedded payload and release notes.")
     return 0
 
 
