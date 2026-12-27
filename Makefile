@@ -59,11 +59,8 @@ print-version:
 	@echo $(BUILD_VERSION)
 
 test:
-	$(PYTHON) tools/test_modular_build.py
-	node tools/test_elfldr_check.js
-	node tools/test_autoload_payload.js
+	$(PYTHON) tools/test_elnino_build.py
 	node tools/test_installer.js
-	node tools/test_selection_flow.js
 
 # Run on Linux or in the SDK container; PS5 services are stubbed.
 test-native:

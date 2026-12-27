@@ -119,8 +119,27 @@ the exact list and the matching `OFFSETS.firmware` / `GEOMETRY.firmware` fields.
   (`tools/gen_embedded_autoload.py`), build the registry and compile/link/strip
   the installer ELF with the PS5 SDK.
 - `make dev`: serve `build/autoloader/` on `127.0.0.1:8123` for browser testing.
-- `make test`: run the local Python/Node test suites (no PS5 required).
+- `make test`: run the local Python/Node test suites (no PS5 or SDK needed).
 - `make clean`: remove generated pages, registry, embedded payload and ELF.
+
+## Tests
+
+`make test` requires Python 3 and Node.js (both present in CI):
+
+- `tools/test_elnino_build.py` stages the ElNino page into a temporary tree and
+  checks the required files, stamped title, fixed script URL, handoff defaults,
+  no retired Wobkot files, the `supported.js` list against the
+  `offsets/`/`calibration/` files and the `http_server.c` firmware range, and
+  round-trips `tools/gen_embedded_autoload.py` in a temporary copy (raw-DEFLATE
+  inflates back to `payloads/autoload.elf`).
+- `tools/test_installer.js` runs `frontend/installer-page/index.html` and
+  `frontend/pointer/index.html` in a Node `vm` sandbox: AppCache
+  `cached`/`noupdate`/`updateready` install flow, incomplete-cache rejection,
+  failure/repair flow, `__complete__` marker check, firmware gates across all
+  supported 14.xx releases and rejected out-of-range releases, and the `?fw=`
+  desktop preview path.
+
+Exploit reliability itself still requires PS5 hardware.
 
 Versioning: `WKAL_VERSION` in `include/wkali.h` is the base version;
 `tools/gen_version.py` produces `WKAL_FULL_VERSION`, build time and

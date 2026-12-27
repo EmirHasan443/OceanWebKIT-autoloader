@@ -112,7 +112,7 @@ No local Docker is required. Every push to `main` triggers **GitHub Actions - Bu
 
 The build can also be started manually from the Actions tab (`workflow_dispatch`).
 
-Local checks (Linux / macOS / WSL or the SDK container): `make test`. See [ARCHITECTURE.md](ARCHITECTURE.md) for the architecture and test details.
+Local checks (Linux / macOS / WSL or the SDK container; needs Python 3 and Node.js): `make test` (ElNino page staging, firmware data, embedded payload, installer/pointer flows). See [ARCHITECTURE.md](ARCHITECTURE.md) for the architecture and test details.
 
 ## Troubleshooting
 
