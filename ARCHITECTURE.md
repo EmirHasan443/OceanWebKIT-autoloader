@@ -1,161 +1,136 @@
-# WebKit Autoloader architecture
+# Architecture
 
-This repository installs an offline homescreen app and bundles a modular HTML
-page built by `third_party/ps5-webkit-remote-loader`. Remote-loader owns WebKit,
-the Wobkot firmware implementation, native-call ROP, Relapse, and the payload runtime.
-It also owns the shared native installer helpers and SDK Docker recipe. This
-repository provides `include/installer_config.h` for its app name, title ID,
-assets and log prefix. Remote-loader has no dependency on this repository.
-The installer provides a cache progress bar and automatically caches the
-autoloader page without requiring user intervention. The exploit runs directly in the
-modular page, without an iframe or generated-code patches.
+This fork builds a single self-contained installer ELF for the **ElNino** exploit
+chain (PS5 firmware 14.00-14.42). It does not use the upstream Wobkot/Relapse
+runtime: the ElNino page lives under `frontend/elnino/` and carries its own WebKit
+and kernel implementation plus a bundled `elfldr.elf`.
 
-## Runtime
+The shared native installer helpers (app installation, browser launch, WebKit
+data clearing, logging, raw DEFLATE) still come from
+`third_party/ps5-webkit-remote-loader/installer/common`; `include/installer_config.h`
+supplies this app's name, title ID, icon and log prefix.
 
-`tools/build_modular_page.py` stages the modular frontend directory (`index.html`,
-`style.css`, `app.js`, `src/`, `vendor/wobkot/`, `offsets/`, `shared/`,
-`payloads/`, and the payload ELF).
-The entry page (`index.html`) is lightweight (~1.3 KB), while all scripts, Wobkot
-firmware data, and binary payloads are pre-cached individually via HTML5 AppCache (`cache.appcache`)
-and requested via standard relative URLs. This keeps the JavaScript heap virtually empty
-when Wobkot starts, avoiding Out-Of-Memory (OOM) crashes on the PS5.
+## Components
 
-The autoloader runs `payloads/autoloader.js` first as its selection orchestrator:
+```text
+frontend/elnino/          ElNino page embedded in the installer and cached by the browser
+  index.html              Entry page: loads src/main.js
+  styles.css              Compact monochrome log UI
+  project-logo.png        Homescreen icon and installer page logo
+  elfldr.elf              Bundled ELF loader (listens on 127.0.0.1:9021)
+  src/core.js             Logger, on-screen step list, timing marks, constants
+  src/main.js             Firmware gate, script loader, chain driver, payload handoff
+  src/firmware/           supported.js, impl.js, offsets/ and calibration/ per firmware
+  src/webkit/             FontRanges / arbitrary R/W primitives and verdict resolution
+  src/native/             boot.fast.js (kernel chain), rop.js, call.js, arena.js
+  src/userland.js         Native syscall helpers built on the chain
+frontend/installer-page/  Installer page served during caching (/install, /logs, repair)
+frontend/pointer/         Homescreen entry: firmware + __complete__ check -> versioned page
+payloads/autoload.elf     ps5-unified-autoloader v0.1.8 + original Payload Manager v0.6.6
+src/main.c                Installer entry: embedded payload install, MHD server, browser launch
+src/http_server.c         Routes and static file registry serving
+tools/build_elnino_page.py  Stages frontend/elnino -> build/autoloader
+tools/gen_embedded_autoload.py  Raw-DEFLATE compresses payloads/autoload.elf -> include/embedded_autoload.[ch]
+tools/gen_version.py      Writes include/wkali_version.h and assets/param.json
+tools/gen_file_registry.py  Builds compressed include/file_registry.[ch] from frontend/dist
+assets/param.json.template  Homescreen app metadata (title ID ELNA00001, deeplink to /app/index.html)
+```
 
-1. `isElfldrRunning(api)` probes `127.0.0.1:9021` via loopback TCP connect. If an
-   ELF loader is already accepting connections, the environment is already active:
-   it logs success, skips the kernel exploit and autoload, and exits cleanly.
-2. `isJailbroken(api)` probes if the process already has root privileges (`uid 0`
-   via `syscall(24)`). If already jailbroken, it skips the kernel exploit and autoload.
-3. If exploitation is needed, `selectExploit()` dispatches Wobkot Relapse on
-   every supported firmware.
-4. The orchestrator pre-fetches `payloads/relapse.js`, `payloads/autoload.js`,
-   and the target payload ELF before running the kernel exploit. Wobkot's deferred
-   scripts and binaries are separate AppCache entries.
-5. The orchestrator executes Relapse via `await api.executePayload(exploitCode)`.
-   It shares Wobkot's userland and on-screen logging, performs jailbreak patching
-   and starts `elfldr` on port 9021.
-6. The orchestrator then executes `autoload.js` via
-   `await api.executePayload(autoloadCode, [elfName, elfBytes])`, which stages the pre-fetched
-   ELF into anonymous memory and streams it to `elfldr` on loopback port 9021.
+## Installer flow
 
-The installation and dispatch flow is fully automated:
+1. The installer ELF is sent to the already-jailbroken console through elfldr or
+   Payload Manager. `src/main.c` starts, kills any stale `elna.elf` process, and
+   inflates the embedded autoload payload to
+   `/data/elnino_autoloader/autoload.elf` (raw DEFLATE via `puff` when compressed).
+2. An MHD HTTP server starts on `127.0.0.1:18183` with an 8-thread pool and the
+   PS5 browser is launched at `http://127.0.0.1:18183/?v=<version>&uid=<user>`.
+3. The installer page has `manifest="/cache.appcache"` and immediately lets the
+   browser cache every staged file under `/app/<version>/` (page, styles, logo,
+   `elfldr.elf`, all chain scripts and firmware data, `__complete__` marker last).
+   `http_server.c` removes the manifest attribute only when the requesting
+   firmware is outside the supported range, which prevents AppCache from starting
+   on unsupported consoles. `?fw=<version>` allows desktop preview.
+4. When AppCache reports `cached` / `noupdate` / `updateready`, the installer page
+   checks `/app/<version>/__complete__` equals the build version, then calls
+   `/install`. The native helper creates/updates the homescreen app
+   **ElNino eymenhuda's Fork** (`ELNA00001`), the server stops and notifies.
+   The page tells the user to reboot and launch the app from the homescreen.
+5. Other routes: `/version` (version + `X-User-Id`), `/logs?pos=` (native log
+   tail for the installer page, `X-Log-Pos` header), `/clear-webkit-data`
+   (clears browser data and relaunches the installer page once),
+   `/exit` (stops the server).
 
-1. The installer page loads. On all supported firmwares (3.00–13.60), caching
-   starts immediately without user intervention or manual exploit pickers.
-2. The server withholds `manifest="/cache.appcache"` only when the requesting
-   firmware is unsupported, stopping AppCache before it begins. Supported
-   firmwares are served with the attribute immediately.
-3. The modular files are downloaded individually into AppCache.
-4. Once the cache completes, the page checks the `__complete__` marker and calls
-   `/install` to create the homescreen shortcut.
-5. On subsequent launches from the homescreen, the pointer page (`/app/index.html`)
-   checks cache completeness and navigates directly to `/app/<version>/index.html`.
+Cache writes are validated with the `__complete__` marker, so a partial cache
+never installs a shortcut. `SIMULATE=1|2` builds and
+`tools/build_cache_corruption_test_elfs.sh` exist for hardware cache-repair tests.
 
-The server's only selection logic is deciding per request whether to include the
-`manifest="/cache.appcache"` attribute on `/index.html`. It stores no selection state
-in memory or C variables.
+## Runtime flow (homescreen app)
 
-The Wobkot adapter rejects unsupported firmware before running WebKit. The active
-range is 3.00–13.60.
+1. The app deeplink opens `/app/index.html` (`frontend/pointer/index.html`).
+   It rejects firmware outside 14.00-14.42, fetches `/app/<version>/__complete__`
+   and, if it matches the build version, replaces location with
+   `/app/<version>/index.html`.
+2. That page injects `src/main.js`. `main.js` loads `src/core.js` (logger writes
+   to the on-screen console), detects the firmware from the PlayStation user agent
+   (`major.minor`, minor parsed as hex) and checks it against `SUPPORTED_FIRMWARES`
+   from `src/firmware/supported.js`.
+3. For a supported firmware, `main.js` loads the matching
+   `offsets/<fw>.js` and `calibration/<fw>.js`, then `impl.js`, `webkit/arw.js`,
+   `native/boot.fast.js`, `native/rop.js`, `native/call.js`, `native/arena.js`,
+   `userland.js` and `webkit/fontranges-entry.js`.
+4. `fontranges_main()` runs the chain. Progress milestones are mirrored to the
+   log via `screen_step()` (curated ~20-line step list; detailed probe logs are
+   opt-in with `?livedetail=1` / `?liveall=1` to avoid DOM work during the
+   heap-sensitive phase). The kernel chain includes an already-jailbroken
+   short-circuit: `boot.fast.js` checks the persistent `security_flags` values
+   (`p12AlreadyJb`) and reports `ALREADY_JAILBROKEN|secflags-preset` without
+   re-patching when all four markers are already set.
+5. On success (`result.ok`), the page shows the success banner and, after the
+   handoff delay (default 500 ms, `?autoloaddelay=` / `?plddelay=`), performs a
+   top-level navigation to
+   `http://127.0.0.1:9021/?uri=file:/data/elnino_autoloader/autoload.elf`
+   (`?autoload=<url>` overrides the payload URL; `?noautoload=1`/`?nopld=1` skips
+   the handoff). elfldr loads and spawns that local ELF; no network is required.
+6. The unified autoloader looks for `ps5_autoloader/autoload.txt` on
+   `/mnt/usb0`-`/mnt/usb7` or `/data`: if found it loads the listed payloads
+   (`@sync`, `!<ms>` supported); otherwise it starts the embedded Payload Manager.
+7. On failure, `settle()` resolves with `ok: false`; the page logs the verdict
+   and shows the restart banner. A failed exploit requires a full power cycle.
+
+## Firmware support
+
+`src/firmware/supported.js` is the authoritative list:
+`14.00, 14.10, 14.20, 14.22, 14.23, 14.40, 14.42`. Each entry needs both
+`offsets/<fw>.js` and `calibration/<fw>.js`. The installer page, pointer page
+and `http_server.c` gate on the 14.00-14.42 range; the page additionally checks
+the exact list and the matching `OFFSETS.firmware` / `GEOMETRY.firmware` fields.
 
 ## Build
 
-The build stages the upstream remote-loader sources without patching them:
+`Makefile` builds `installer.elf` with the PS5 payload SDK
+(`/opt/ps5-payload-sdk`, provided by the remote-loader `Dockerfile.sdk`):
 
-- `make page`: verify/download dependencies, then stage remote-loader's Wobkot
-  runtime, Relapse payload, `autoloader.js`, `autoload.js`, and the target ELF
-  into `build/autoloader/`.
-- `make all`: stage the installer page, stable pointer and generated HTML; generate
-  a compressed C registry and AppCache manifest; compile `installer.elf` with the
-  PS5 SDK. Both installers compile remote-loader's `installer/common` sources;
-  product-specific main loops and HTTP routing stay in their own repositories.
-  Docker provides the SDK and libmicrohttpd from remote-loader's Docker recipe.
-- `make host HOST_PAYLOAD=<installer.elf>`: build the modular setup page carrying
-  that installer, then package it via remote-loader's `tools/build_host.py` into
-  `webkit-autoloader-host.py`.
-  Use a versioned ELF path outside the native `installer.elf` target when building
-  the host on a machine without the SDK.
-- `make dev`: serve the generated page on localhost:8123.
-- `make clean`: remove generated pages, registry and unversioned artifacts; retain
-  verified downloads in `build/deps/` for offline rebuilds.
+- `make page`: run `tools/build_elnino_page.py` to copy `frontend/elnino/` into
+  `build/autoloader/` and stamp the version/build time into the title.
+- `make registry`: stage the installer page, logo, pointer page and ElNino page
+  into `frontend/dist/`, write the version marker, and generate the compressed
+  C file registry with `tools/gen_file_registry.py`.
+- `make all` / `make installer.elf`: generate the embedded autoload payload
+  (`tools/gen_embedded_autoload.py`), build the registry and compile/link/strip
+  the installer ELF with the PS5 SDK.
+- `make dev`: serve `build/autoloader/` on `127.0.0.1:8123` for browser testing.
+- `make test`: run the local Python/Node test suites (no PS5 required).
+- `make clean`: remove generated pages, registry, embedded payload and ELF.
 
-`frontend/autoloader/style.css` and `app.js` provide the log panel, progress bar,
-and status footer on the autoloader page and the PC setup page. The script moves the existing console into the panel and observes
-its log lines for progress; it never wraps the exploit or replaces its APIs.
-Completion waits for the queue summary, including payload cleanup. An existing
-ELF loader is shown as already running, and failures stay visible in the log.
-The page template supplies the footer's version and build time. No external web
-resources are required after the AppCache installation completes.
+Versioning: `WKAL_VERSION` in `include/wkali.h` is the base version;
+`tools/gen_version.py` produces `WKAL_FULL_VERSION`, build time and
+`assets/param.json` (app title `ElNino eymenhuda's Fork v<version>`). Bump
+`WKAL_VERSION` when changing the cached frontend so WebKit AppCache refreshes.
 
-`tools/download_deps.sh` downloads the pinned itsPLK elfldr and unified-autoloader
-release assets, caching verified digest sidecars. kexp is the binary bundled by
-remote-loader. Initialize submodules recursively because remote-loader pins Wobkot
-as its own submodule:
+## CI
 
-```sh
-git submodule update --init --recursive
-```
-
-`build_release.sh` pins `BUILD_VERSION` once across Docker, HTML/cache generation,
-and PC host packaging, then writes versioned ELF/Python artifacts. GitHub Actions
-also packages the Python host as a Windows executable.
-
-The target payload ELF is copied into the modular AppCache tree: unified-autoloader
-for offline pages, or the installer ELF for the PC setup host.
-
-## Offline installation
-
-The installer serves on `127.0.0.1:18181` only. On all supported firmwares
-(3.00–13.60), caching begins immediately without manual selection prompts. The
-page displays AppCache download progress and calls `/install` once caching completes
-(`cached`, `noupdate`, or `updateready`). The unified autoloader page (`index.html`)
-is cached. The installer validates the version marker before creating the homescreen
-shortcut. Cache errors leave the installer running and offer a user-confirmed
-WebKit-data clear; the native installer then reopens the browser to retry.
-
-The cache layout is:
-
-```text
-/index.html                  installer/cache entry
-/logo.svg                    installer logo asset
-/cache.appcache              generated manifest
-/app/index.html              stable homescreen pointer
-/app/<version>/index.html    unified autoloader page (orchestrator + exploit assets)
-/app/<version>/__complete__  version marker, last in CACHE
-```
-
-The pointer checks the marker before navigating, then navigates to `/app/<version>/index.html`.
-Partial cache downloads cannot start the app. The HTTP server serves the modular
-files verbatim. It withholds the installer's manifest attribute only when the requesting
-firmware is unsupported, stopping AppCache before it begins.
-
-`SIMULATE=1|2` and `tools/build_cache_corruption_test_elfs.sh` are available for
-hardware testing of failed-cache repair.
-
-## Verification
-
-`make test-native` runs remote-loader's common native helper tests on Linux (or
-inside the SDK container). PS5 services are stubbed and all `/user` filesystem
-operations are redirected into a temporary tree. The tests cover installation
-and updates with two app configurations, embedded resources, service errors,
-notifications, browser launch, foreground-user cleanup, long-log truncation and
-raw DEFLATE. Native ELF compilation still uses the PS5 SDK.
-
-`make test` runs five local test suites. `tools/test_modular_build.py` verifies a clean
-Wobkot staging tree.
-`tools/test_elfldr_check.js` verifies
-the loopback probe and queue-stop behavior. `tools/test_autoload_payload.js` covers
-the final payload: ELF staging, hand-off to elfldr, short socket writes, and cleanup.
-`tools/test_installer.js` checks the installer's cache events, the marker gate,
-immediate automatic caching on bare load, error handling, repair confirmation and
-pointer redirection.
-`tools/test_selection_flow.js` checks that automatic caching begins across all
-supported firmwares, that unsupported firmwares are gated and rejected, that the
-pointer routes to `index.html`, that `selectExploit()` dispatches Wobkot Relapse,
-that `autoloader.js` runs first and refuses to execute the final
-`autoload.js` handoff after an exploit failure, and that the modular Wobkot files
-are staged and cached. `SIMULATE=1|2` builds and
-`tools/build_cache_corruption_test_elfs.sh` cover failed-cache repair.
-
-None of this can establish exploit reliability; that needs a PS5 hardware run.
+`.github/workflows/build.yml` runs on pushes to `main` and manual dispatch.
+It checks out submodules, runs the tests, builds the SDK Docker image, runs
+`make clean all` with `BUILD_TYPE=stable`, uploads `installer.elf` as an
+artifact, and publishes `eymenhuda-elninoautoloader.elf` to the
+`elnino-v<version>` release when that release does not exist yet.

@@ -2,6 +2,81 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.0.6] - 2026-12-26
+
+### Changed
+* Compact autoloader UI: rem-based scale clamped to 8-10 px, smaller logo,
+  title and credits, tighter page padding and gaps.
+* More room for logs: removed the console max-height cap, reduced log font size,
+  line height, bottom padding and scrollbar width.
+* Installer page redesigned to match the autoloader: black monochrome theme,
+  monospace font, compact scale, logo/title/credits header, console-style
+  status/progress/log panel and matching repair dialog.
+* Install-complete instructions (reboot, open from homescreen, you can close
+  this page) are shown in a large bordered banner.
+* Frontend version bumped to 1.0.6 so WebKit AppCache refreshes the pages.
+* Moved the local cache server to port 18183 to avoid stale PS5-LiteJB
+  AppCache entries.
+
+## [v1.0.5] - 2026-12-25
+
+### Changed
+* Faster ElNino jailbreak chain: FontRanges redirect yield 80 -> 10 ms
+  (`?fryield=`), stage delays 100 -> 10 ms (`?frdelay=`), kernel wait default
+  1 ms (`?wait=`) and spin cap 2 ms (`?spin=`).
+* Autoload handoff delay reduced from 3000 ms to 500 ms
+  (`?autoloaddelay=` / `?plddelay=`).
+* Optional live detailed probe/timing logging with `?livedetail=1` (after the
+  FontRanges handoff) or `?liveall=1` (from the start); off by default to keep
+  the exploit stable.
+
+## [v1.0.4] - 2026-12-25
+
+### Changed
+* Switched the embedded payload back to the original Payload Manager v0.6.6
+  stock theme (no UI theme overrides).
+
+## [v1.0.3] - 2026-12-25
+
+### Changed
+* Switched the embedded payload from Payload Manager NG to the original
+  Payload Manager v0.6.6, rebuilt with the PS5 Payload SDK (`dfcd88c`,
+  firmware 1.00-14.42) and a minimal monochrome UI.
+* Installer asset renamed to `eymenhuda-elninoautoloader.elf`.
+
+## [v1.0.2] - 2026-12-24
+
+### Changed
+* Embedded the unified autoloader (Payload Manager NG v0.7.8) in the installer
+  and wrote it to `/data/elnino_autoloader/autoload.elf`.
+* The cached page now hands the payload to elfldr with a local `file:/` URI;
+  the post-jailbreak handoff works fully offline.
+
+## [v1.0.1] - 2026-12-24
+
+### Changed
+* Updated `frontend/elnino` with upstream ElNino 14.42 support by BreadJS
+  (offsets `14.42.js`, boot/FontRanges `14.40 || 14.42` branches, commits
+  `3a15add` and `d5c21ce`).
+* Branding: **ElNino eymenhuda's Fork** title, project logo icon, rewritten
+  README, installer asset named `eymenhuda-elninoautoloader.elf` and updated
+  release notes.
+
+## [v1.0.0] - 2026-12-24
+
+### Added
+* Offline ElNino autoloader fork for PS5 firmware 14.00-14.42: the ElNino page
+  is embedded in the installer ELF, cached by the PS5 browser (AppCache) and
+  installed as a homescreen app (title ID `ELNA00001`, process name `elna.elf`).
+* Self-contained ElNino frontend under `frontend/elnino/` with its own
+  WebKit/kernel chain, bundled `elfldr.elf`, firmware offsets and calibrations,
+  and offline AppCache-safe script loading.
+* Automatic payload handoff after a successful chain via elfldr on
+  `127.0.0.1:9021`, with `?noautoload=1` / `?autoloaddelay=` / `?autoload=`
+  diagnostics.
+* Installer page, pointer page and HTTP server firmware gate updated to
+  14.00-14.42; GitHub Actions build workflow (`build.yml`).
+
 ## [v0.9.0] - 2026-12-07
 
 ### Dependencies
