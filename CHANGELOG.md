@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+* Third-party notice and credit for **Galberik** by **Andrew-dll** (MIT
+  License) covering the bundled ElNino `userland.js` and `arena.js` native
+  helper files, which entered through the upstream BreadJS/elnino repository.
+  See `THIRD_PARTY_NOTICES.md`.
+
 ## [v1.0.7] - 2026-12-27
 
 ### Changed

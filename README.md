@@ -142,7 +142,8 @@ If this autoloader saved you time or helped you out, you can buy me a coffee. It
 - **itsPLK** - ps5-webkit-autoloader, ps5-unified-autoloader, ps5-elfldr
 - **ufm42, soniciso1, john-tornblom** and contributors - upstream WebKit / Relapse / SDK work
 - **sidharthify**, **n13ldo** and ElNino contributors - firmware 14.00 / 14.40 support
+- **Andrew-dll (Galberik)** - original author of the bundled ElNino `userland.js` and `arena.js` native helper files (MIT License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md))
 
 ## License
 
-GPL-3.0 - see [LICENSE](LICENSE).
+GPL-3.0 - see [LICENSE](LICENSE). Third-party MIT-licensed portions from Galberik/Andrew-dll are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
