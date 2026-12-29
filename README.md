@@ -29,6 +29,12 @@ An offline homescreen autoloader installer for PS5 firmware **14.00 – 14.42**,
 
 *(Note: If an exploit attempt fails, fully power off the PS5 rather than using Rest Mode or Restart before trying again.)*
 
+## ⬇️ Download
+
+* **Latest Release Page:** [OceanBoxKIT Autoloader v1.0.8](https://github.com/EmirHasan443/OceanWebKIT-autoloader/releases/tag/oceanboxkit-v1.0.8)
+* **Direct Installer ELF:** [`OceanBoxKIT.elf`](https://github.com)
+
+
 ---
 
 ## 🌐 Online Browser Version
