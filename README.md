@@ -55,6 +55,7 @@ An offline homescreen autoloader installer for PS5 firmware **14.00 – 14.42**,
 The **`payloads-elf_14.00-14.42`** directory contains a curated collection of tested and verified ELF payloads confirmed to work reliably across **PS5 firmwares 14.00 – 14.42**:
 
 * **`AniketosHEN.elf`**: A customized build derived from **onionHEN**, tested and verified to support **cheat files** properly on 14.00–14.42.
+* **`nexHEN-PS5-1.50.elf`**: Homebrew enabler payload supporting fPKG execution and debug features on PS5 firmwares 14.00–14.42.
 * **`kstuff.elf`**: Kernel patches enabling PS4/PS5 fPKG and homebrew execution.
 * **`ShadowMountPlus_1.7beta13b.elf`**: Game mounting utility for external and internal titles.
 * **`pldmgr_v0.6.7.elf`**: Standalone **Payload Manager v0.6.7** for managing and launching ELF payloads via web interface.
