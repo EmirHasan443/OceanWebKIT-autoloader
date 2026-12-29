@@ -34,6 +34,30 @@ An offline homescreen autoloader installer for PS5 firmware **14.00 – 14.42**,
 * **Latest Release Page:** [OceanBoxKIT Autoloader v1.0.8](https://github.com/EmirHasan443/OceanWebKIT-autoloader/releases/tag/oceanboxkit-v1.0.8)
 * **Direct Installer ELF:** [`OceanBoxKIT.elf`](https://github.com)
 
+## 🎯 Supported System Firmwares
+
+**OceanBoxKIT Autoloader** includes full offset and calibration support for the following PS5 system software versions:
+
+| Firmware Version | Status |
+| :--- | :--- |
+| **PS5 Firmware 14.42** | 🟢 Ready & Supported |
+| **PS5 Firmware 14.40** | 🟢 Ready & Supported |
+| **PS5 Firmware 14.23** | 🟢 Ready & Supported |
+| **PS5 Firmware 14.22** | 🟢 Ready & Supported |
+| **PS5 Firmware 14.20** | 🟢 Ready & Supported |
+| **PS5 Firmware 14.10** | 🟢 Ready & Supported |
+| **PS5 Firmware 14.00** | 🟢 Ready & Supported |
+
+---
+
+## 🧰 Verified Payloads (`payloads-elf_14.00-14.42`)
+
+The **`payloads-elf_14.00-14.42`** directory contains a curated collection of tested and verified ELF payloads confirmed to work reliably across **PS5 firmwares 14.00 – 14.42**:
+
+* **`AniketosHEN.elf`**: A customized build derived from **onionHEN**, tested and verified to support **cheat files** properly on 14.00–14.42.
+* **`kstuff.elf`**: Kernel patches enabling PS4/PS5 fPKG and homebrew execution.
+* **`shadowmountplus.elf`**: Game mounting utility for external and internal titles.
+* **`pldmgr_v0.6.6.elf`**: Standalone **Payload Manager v0.6.6** for managing and launching ELF payloads via web interface.
 
 ---
 
