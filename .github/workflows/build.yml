@@ -1,4 +1,4 @@
-name: Build ElNino Autoloader
+name: Build OceanBoxKIT Autoloader
 
 on:
   push:
