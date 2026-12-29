@@ -57,7 +57,7 @@ The **`payloads-elf_14.00-14.42`** directory contains a curated collection of te
 * **`AniketosHEN.elf`**: A customized build derived from **onionHEN**, tested and verified to support **cheat files** properly on 14.00–14.42.
 * **`kstuff.elf`**: Kernel patches enabling PS4/PS5 fPKG and homebrew execution.
 * **`shadowmountplus.elf`**: Game mounting utility for external and internal titles.
-* **`pldmgr_v0.6.6.elf`**: Standalone **Payload Manager v0.6.6** for managing and launching ELF payloads via web interface.
+* **`pldmgr_v0.6.7.elf`**: Standalone **Payload Manager v0.6.7** for managing and launching ELF payloads via web interface.
 
 ---
 
