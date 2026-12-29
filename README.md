@@ -40,13 +40,13 @@ An offline homescreen autoloader installer for PS5 firmware **14.00 – 14.42**,
 
 | Firmware Version | Status |
 | :--- | :--- |
-| **PS5 Firmware 14.42** | 🟢 Ready & Supported |
-| **PS5 Firmware 14.40** | 🟢 Ready & Supported |
-| **PS5 Firmware 14.23** | 🟢 Ready & Supported |
-| **PS5 Firmware 14.22** | 🟢 Ready & Supported |
-| **PS5 Firmware 14.20** | 🟢 Ready & Supported |
-| **PS5 Firmware 14.10** | 🟢 Ready & Supported |
-| **PS5 Firmware 14.00** | 🟢 Ready & Supported |
+| **PS5 Firmware 14.42** | ✅ Ready & Supported |
+| **PS5 Firmware 14.40** | ✅ Ready & Supported |
+| **PS5 Firmware 14.23** | ✅ Ready & Supported |
+| **PS5 Firmware 14.22** | ✅ Ready & Supported |
+| **PS5 Firmware 14.20** | ✅ Ready & Supported |
+| **PS5 Firmware 14.10** | ✅ Ready & Supported |
+| **PS5 Firmware 14.00** | ✅ Ready & Supported |
 
 ---
 
