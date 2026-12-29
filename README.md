@@ -58,6 +58,7 @@ The **`payloads-elf_14.00-14.42`** directory contains a curated collection of te
 * **`kstuff.elf`**: Kernel patches enabling PS4/PS5 fPKG and homebrew execution.
 * **`ShadowMountPlus_1.7beta13b.elf`**: Game mounting utility for external and internal titles.
 * **`pldmgr_v0.6.7.elf`**: Standalone **Payload Manager v0.6.7** for managing and launching ELF payloads via web interface.
+* **`web-file-mgr-v1.18.elf`**: Web-based file manager for browsing, managing, and transferring PS5 internal and USB files directly from a browser.
 
 ---
 
