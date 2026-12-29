@@ -89,4 +89,4 @@ jobs:
           gh release create "$TAG" \
             --title "ElNino eymenhuda's Fork v$VERSION" \
             --notes-file release-notes.md \
-            eymenhuda-elninoautoloader.elf
+            OceanBoxKIT-autoloader.elf
