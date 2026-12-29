@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+
+## [v1.0.8] - 2026-12-29
+
+### Added & Changed
+* **OceanBoxKIT Rebrand & UI Overhaul**: Redesigned the installer and pointer pages with the signature OceanBox light-blue and white visual theme, custom wave graphics, and updated logos/icons.
+* **Custom App Metadata**: Updated homescreen title, installer logs, and build workflow to output `OceanBoxKIT.elf` for PS5 firmwares **14.00–14.42**.
+* **Upstream Sync**: Includes all optimizations and stability defaults from v1.0.7 (`boot.fast.min.js`, parallel ordered loading, and offline AppCache handoff).
+
 ## [Unreleased]
 
 ### Added
