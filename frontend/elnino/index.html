@@ -53,16 +53,13 @@
 
     <script>
       (function () {
-        const FALLBACK = 'https://emirhasan443.github.io/OceanBox-HEN/src/main.js';
-        const cacheBust = '?v=' + Date.now();
-        function load(src, onerror) {
-          const script = document.createElement('script');
-          script.src = src + cacheBust;
-          script.async = false;
-          if (onerror) script.onerror = onerror;
-          document.body.appendChild(script);
-        }
-        load('src/main.js', function () { load(FALLBACK); });
+        // Offline autoloader: load src/main.js from the AppCache-cached page.
+        // No query string (AppCache keys include the query) and no remote
+        // fallback, so the chain works with no network and no PC.
+        const script = document.createElement('script');
+        script.src = 'src/main.js';
+        script.async = false;
+        document.body.appendChild(script);
       })();
     </script>
   </body>
