@@ -97,7 +97,7 @@ async function main() {
   if (!fw_supported) {
     const list =
       typeof SUPPORTED_FIRMWARES !== 'undefined' ? SUPPORTED_FIRMWARES.join(', ') : '(none)';
-    logger.info(`Firmware ${FW_VERSION} is not supported by ElNino.`);
+    logger.info(`Firmware ${FW_VERSION} is not supported by OceanBoxKIT.`);
     logger.info(`Supported firmwares: ${list}.`);
     set_status('Unsupported firmware');
     return;
@@ -273,7 +273,7 @@ function show_success() {
     const el = document.getElementById('success-banner');
     if (el) {
       el.textContent =
-        'Jailbreak complete! ElNino rode the wave all the way in - your PS5 is yours now. Go have some fun.';
+        'Jailbreak complete! OceanBoxKIT rode the wave all the way in - your PS5 is yours now. Go have some fun.';
       el.hidden = false;
     }
     set_status('Jailbroken');
