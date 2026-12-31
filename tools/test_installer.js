@@ -1,8 +1,8 @@
 // Exercise cache completion, failures, repair and the pointer without a PS5.
 //
-// The installer automatically caches the ElNino page on supported firmwares
+// The installer automatically caches the OceanBoxKIT page on supported firmwares
 // (PS5 14.00-14.42). When the cache completes, the homescreen shortcut is
-// installed and the pointer routes to the versioned ElNino page.
+// installed and the pointer routes to the versioned OceanBoxKIT page.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
