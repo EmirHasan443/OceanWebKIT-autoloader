@@ -84,9 +84,9 @@ jobs:
           cp installer.elf OceanBoxKIT-autoloader.elf
           {
             printf 'Offline OceanBoxKIT WebKit autoloader installer for PS5 firmware 14.00-14.42.\n\n'
-            python3 tools/release_notes.py "$VERSION Fixed"
+            python3 tools/release_notes.py "$VERSION"
           } > release-notes.md
           gh release create "$TAG" \
-            --title "OceanBoxKIT Autoloader v$VERSION" \
+            --title "OceanBoxKIT Autoloader v$VERSION Fixed" \
             --notes-file release-notes.md \
             OceanBoxKIT-autoloader.elf
